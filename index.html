@@ -53,6 +53,11 @@
 </head>
 <body class="text-white font-sans antialiased selection:bg-eatizaz-gold selection:text-eatizaz-dark flex flex-col min-h-screen overflow-x-hidden">
 
+    <!-- مشغل النشيد الوطني في الخلفية (سلمت بلادي بلاد الشمم) -->
+    <audio id="bg-nasheed" loop preload="auto">
+        <source src="nasheed.mp3" type="audio/mpeg">
+    </audio>
+
     <!-- ========================================== -->
     <!-- الصفحة الأولى: شاشة الترحيب الافتتاحية (Welcome Screen) -->
     <!-- ========================================== -->
@@ -159,8 +164,12 @@
                     <h2 class="text-2xl sm:text-3xl font-black text-white">المنصة التفاعلية لمبادرة اعتزاز</h2>
                 </div>
 
-                <!-- شعار اعتزاز مصمم بـ SVG وزر العودة للترحيب -->
-                <div class="flex items-center gap-3">
+                <!-- شعار اعتزاز مصمم بـ SVG وزر الصوت وزر العودة للترحيب -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="audio-toggle-btn" onclick="toggleAudio()" title="تشغيل / إيقاف النشيد" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white hover:text-eatizaz-dark text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-white/20">
+                        <i id="audio-icon" class="fa-solid fa-volume-high"></i>
+                        <span id="audio-label">الصوت</span>
+                    </button>
                     <button onclick="showWelcomeScreen()" title="العودة لصفحة الترحيب" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white hover:text-eatizaz-dark text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-house"></i>
                         <span>الترحيب</span>
@@ -671,12 +680,41 @@
             }, 3000);
         };
 
+        // التحكم بتشغيل وإيقاف النشيد الصوتي
+        function updateAudioUI(isPlaying) {
+            const icon = document.getElementById('audio-icon');
+            const btn = document.getElementById('audio-toggle-btn');
+            if (!icon || !btn) return;
+            if (isPlaying) {
+                icon.className = 'fa-solid fa-volume-high text-emerald-300 animate-pulse';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-red-300';
+            }
+        }
+
+        window.toggleAudio = function() {
+            const audio = document.getElementById('bg-nasheed');
+            if (!audio) return;
+            if (audio.paused) {
+                audio.play().then(() => updateAudioUI(true)).catch(() => {});
+            } else {
+                audio.pause();
+                updateAudioUI(false);
+            }
+        };
+
         window.enterPlatform = function() {
             const welcome = document.getElementById('welcome-screen');
             welcome.classList.add('opacity-0', 'pointer-events-none', '-translate-y-6');
             setTimeout(() => {
                 welcome.classList.add('hidden');
             }, 600);
+
+            // بدء تشغيل النشيد تلقائياً عند الدخول للمنصة
+            const audio = document.getElementById('bg-nasheed');
+            if (audio) {
+                audio.play().then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
+            }
         };
 
         window.showWelcomeScreen = function() {
